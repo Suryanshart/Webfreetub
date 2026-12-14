@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebFreeTube — Free Community Promotion Directory</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons for crisp UI & wireframe icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for clean feed browsing */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-brand-500 selection:text-white pb-20 md:pb-8">
+
+    <!-- ==================== 1. TOP HEADER ==================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
+            
+            <!-- Left: Hamburger Toggle + Brand Logo -->
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <button id="menuToggleBtn" onclick="toggleDrawer()" aria-label="Open menu"
+                    class="p-2.5 rounded-xl text-slate-700 hover:bg-slate-100 active:scale-95 transition flex items-center justify-center">
+                    <i class="ph-bold ph-list text-2xl"></i>
+                </button>
+                <a href="#" onclick="resetFilters(event)" class="flex items-center gap-2 group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-rose-500 flex items-center justify-center text-white shadow-md group-hover:shadow-brand-500/30 transition">
+                        <i class="ph-fill ph-play-circle text-xl"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-extrabold text-lg sm:text-xl tracking-tight leading-none text-slate-900">
+                            WebFree<span class="text-brand-600">Tube</span>
+                        </span>
+                        <span class="text-[10px] font-medium text-slate-400 hidden sm:inline">Free Promotion Hub</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Center: Live Search Bar -->
+            <div class="flex-1 max-w-xl mx-1 sm:mx-4">
+                <div class="relative flex items-center">
+                    <i class="ph ph-magnifying-glass absolute left-3.5 text-slate-400 text-lg pointer-events-none"></i>
+                    <input type="text" id="searchInput" oninput="handleSearch(this.value)"
+                        placeholder="Search apps, APKs, AI models, people, websites..."
+                        class="w-full pl-10 pr-9 py-2 bg-slate-100 hover:bg-slate-200/70 focus:bg-white border border-transparent focus:border-brand-500 rounded-full text-sm outline-none transition shadow-inner focus:shadow-sm">
+                    <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 text-slate-400 hover:text-slate-700">
+                        <i class="ph-fill ph-x-circle text-base"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right: + Publish Button & Profile/Login Button -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="openPublishModal()"
+                    class="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full bg-brand-600 hover:bg-brand-700 active:scale-95 text-white font-semibold text-sm shadow-sm transition">
+                    <i class="ph-bold ph-plus text-base"></i>
+                    <span class="hidden sm:inline">Publish</span>
+                </button>
+
+                <button id="headerProfileBtn" onclick="handleHeaderProfileClick()"
+                    class="flex items-center gap-2 p-1.5 sm:px-3 sm:py-1.5 rounded-full border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 active:scale-95 transition">
+                    <div id="headerAvatar" class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center overflow-hidden">
+                        <i class="ph-bold ph-user text-base"></i>
+                    </div>
+                    <span id="headerUsername" class="text-sm font-semibold text-slate-700 hidden md:inline">Login</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Horizontal Quick Category Pills (Mobile & Desktop Convenience) -->
+        <div class="bg-white border-t border-slate-100">
+            <div id="topCategoryPills" class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <!-- Populated dynamically by JS -->
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 2. SLIDE-OUT SIDE NAVIGATION DRAWER ==================== -->
+    <!-- Backdrop -->
+    <div id="drawerBackdrop" onclick="toggleDrawer(false)"
+        class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-200"></div>
+
+    <!-- Drawer Panel -->
+    <aside id="sideDrawer"
+        class="fixed top-0 left-0 bottom-0 w-72 bg-white z-50 shadow-2xl transform -translate-x-full transition-transform duration-250 ease-out flex flex-col">
+        
+        <!-- Drawer Header -->
+        <div class="h-16 px-4 border-b border-slate-200 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-brand-600 to-rose-500 flex items-center justify-center text-white">
+                    <i class="ph-fill ph-play-circle text-lg"></i>
+                </div>
+                <span class="font-extrabold text-lg text-slate-900">WebFree<span class="text-brand-600">Tube</span></span>
+            </div>
+            <button onclick="toggleDrawer(false)" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100">
+                <i class="ph-bold ph-x text-xl"></i>
+            </button>
+        </div>
+
+        <!-- Drawer Scroll Content -->
+        <div class="flex-1 overflow-y-auto p-3 space-y-6">
+            <!-- Categories Menu (Matches Sketch: menu -> models, app, web, game, apk, growth, more...) -->
+            <div>
+                <p class="px-3 text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Categories</p>
+                <nav id="drawerCategoryList" class="space-y-1">
+                    <!-- Populated dynamically by JS -->
+                </nav>
+            </div>
+
+            <!-- Community Actions (Matches Sketch: Add you in website bio, Rate apps/web) -->
+            <div class="border-t border-slate-100 pt-4">
+                <p class="px-3 text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Quick Actions</p>
+                <div class="space-y-1">
+                    <button onclick="toggleDrawer(false); openPublishModal('People')"
+                        class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700 transition text-left">
+                        <i class="ph-duotone ph-identification-card text-xl text-brand-600"></i>
+                        <span>Add You in Website (Bio)</span>
+                    </button>
+                    <button onclick="toggleDrawer(false); toggleTopRatedFilter()"
+                        class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-amber-50 hover:text-amber-700 transition text-left">
+                        <i class="ph-duotone ph-star text-xl text-amber-500"></i>
+                        <span>Rate Apps & Web</span>
+                    </button>
+                    <button onclick="toggleDrawer(false); openPublishModal()"
+                        class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition text-left">
+                        <i class="ph-duotone ph-upload-simple text-xl text-emerald-600"></i>
+                        <span>Free Upload (No Login)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Drawer Footer Status -->
+        <div class="p-4 border-t border-slate-200 bg-slate-50">
+            <div id="drawerAuthCard" class="flex items-center justify-between">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </aside>
+
+    <!-- ==================== 3. MAIN CONTENT AREA ==================== -->
+    <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-5">
+
+        <!-- Hero / Status Banner (Wireframe Context) -->
+        <div id="heroBanner" class="mb-6 rounded-2xl bg-gradient-to-r from-slate-900 via-brand-900 to-slate-900 text-white p-5 sm:p-6 shadow-md relative overflow-hidden">
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="max-w-2xl">
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-brand-100 text-xs font-semibold mb-2">
+                        <i class="ph-fill ph-sparkle text-amber-400"></i> 100% Free Community Showcase
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">
+                        Promote Your Websites, Apps, APKs, AI Models & Profile
+                    </h1>
+                    <p class="text-slate-300 text-xs sm:text-sm mt-1">
+                        Browse or publish instantly without logging in—or create a free creator profile to manage, edit, and build playlists.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <button onclick="openPublishModal('People')"
+                        class="px-4 py-2.5 rounded-xl bg-white text-slate-900 hover:bg-slate-100 font-bold text-xs sm:text-sm shadow transition flex items-center gap-2">
+                        <i class="ph-bold ph-user-circle-plus text-brand-600 text-base"></i>
+                        Add You in Website (Bio)
+                    </button>
+                    <button onclick="openPublishModal()"
+                        class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold text-xs sm:text-sm shadow transition flex items-center gap-2">
+                        <i class="ph-bold ph-rocket-launch text-base"></i>
+                        Publish Free
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Creator Profile View (Hidden unless toggled) -->
+        <section id="creatorProfileSection" class="hidden mb-8">
+            <!-- Populated dynamically when viewing a Creator Profile -->
+        </section>
+
+        <!-- Feed Controls & Filter Header -->
+        <div id="feedSection">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-2">
+                    <h2 id="feedHeading" class="text-lg sm:text-xl font-bold text-slate-900">All Promotions</h2>
+                    <span id="feedCountBadge" class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 text-xs font-bold">0</span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button id="rateFilterBtn" onclick="toggleTopRatedFilter()"
+                        class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-amber-50 text-slate-700 text-xs sm:text-sm font-semibold transition">
+                        <i class="ph-fill ph-star text-amber-400"></i>
+                        <span>Rate Apps/Web</span>
+                    </button>
+
+                    <select id="sortSelect" onchange="handleSort(this.value)"
+                        class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-semibold outline-none focus:border-brand-500">
+                        <option value="newest">Newest First</option>
+                        <option value="rating">Highest Rated</option>
+                        <option value="popular">Most Popular</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Promotional Cards Grid -->
+            <div id="feedGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+                <!-- Cards injected here by JS -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden py-16 text-center bg-white rounded-2xl border border-slate-200">
+                <div class="w-14 h-14 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                    <i class="ph-duotone ph-magnifying-glass text-3xl"></i>
+                </div>
+                <h3 class="text-base font-bold text-slate-800">No promotions found</h3>
+                <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Try adjusting your search or category filter, or be the first to publish in this category!</p>
+                <button onclick="openPublishModal()" class="mt-4 px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 transition">
+                    + Publish Promotion
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== 4. BOTTOM QUICK ACTION BAR (Mobile & Easy Access) ==================== -->
+    <div class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2 flex items-center justify-around sm:justify-center sm:gap-4 shadow-lg">
+        <button onclick="openPublishModal('People')"
+            class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 font-semibold text-xs sm:text-sm transition">
+            <i class="ph-bold ph-identification-card text-base"></i>
+            <span>Add You in Website (Bio)</span>
+        </button>
+        <button onclick="toggleTopRatedFilter()"
+            class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold text-xs sm:text-sm transition">
+            <i class="ph-fill ph-star text-amber-500 text-base"></i>
+            <span>Rate Apps/Web</span>
+        </button>
+        <button onclick="openPublishModal()"
+            class="hidden md:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition">
+            <i class="ph-bold ph-plus-circle text-base"></i>
+            <span>Submit Link / APK</span>
+        </button>
+    </div>
+
+    <!-- ==================== 5. ITEM DETAIL MODAL ==================== -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 animate-fade-in">
+            <!-- Modal Header -->
+            <div class="sticky top-0 z-10 bg-white/95 backdrop-blur-md px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span id="detailCategoryBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-100 text-brand-700">Category</span>
+                    <span id="detailEditableBadge" class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600"></span>
+                </div>
+                <button onclick="closeModal('detailModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                    <i class="ph-bold ph-x text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-5 space-y-5">
+                <!-- Thumbnail / Media Showcase -->
+                <div class="relative rounded-xl overflow-hidden bg-slate-900 aspect-video border border-slate-200">
+                    <img id="detailThumbnail" src="" alt="Preview" class="w-full h-full object-cover">
+                    <div id="detailVideoOverlay" class="hidden absolute inset-0 bg-black/30 flex items-center justify-center">
+                        <div class="w-14 h-14 rounded-full bg-white/90 text-brand-600 flex items-center justify-center shadow-lg">
+                            <i class="ph-fill ph-play text-3xl ml-0.5"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Logo, Title, Uploader & Dynamic CTA Button -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-start gap-3.5">
+                        <img id="detailLogo" src="" alt="Logo" class="w-14 h-14 rounded-2xl object-cover border border-slate-200 shadow-xs shrink-0 bg-white">
+                        <div>
+                            <h2 id="detailTitle" class="text-xl font-extrabold text-slate-900 leading-snug">Title</h2>
+                            <div class="flex flex-wrap items-center gap-2 mt-1 text-xs text-slate-500">
+                                <button id="detailUploaderBtn" class="font-semibold text-brand-600 hover:underline flex items-center gap-1">
+                                    <i class="ph-fill ph-user-circle"></i> <span id="detailUploader">@user</span>
+                                </button>
+                                <span>•</span>
+                                <span id="detailDate">Today</span>
+                                <span>•</span>
+                                <span class="flex items-center gap-1 font-bold text-amber-600">
+                                    <i class="ph-fill ph-star"></i> <span id="detailRatingText">4.8</span> (<span id="detailVotesText">12</span>)
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Primary Dynamic Action Button (Start / Open / Download / Install) -->
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button id="detailEditBtn" class="hidden px-3.5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm transition">
+                            <i class="ph-bold ph-pencil-simple"></i> Edit
+                        </button>
+                        <button id="detailPrimaryCta" onclick="triggerPrimaryAction()"
+                            class="w-full sm:w-auto px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-95 text-white font-bold text-sm shadow-md shadow-brand-500/20 transition flex items-center justify-center gap-2">
+                            <i id="detailCtaIcon" class="ph-bold ph-arrow-square-out text-lg"></i>
+                            <span id="detailCtaText">Open</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Short Summary & Detailed Description -->
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 space-y-2">
+                    <p id="detailShortText" class="text-sm font-semibold text-slate-800"></p>
+                    <p id="detailDescription" class="text-sm text-slate-600 leading-relaxed whitespace-pre-line"></p>
+                </div>
+
+                <!-- Tags -->
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Tags & Keywords</p>
+                    <div id="detailTags" class="flex flex-wrap gap-1.5">
+                        <!-- Tags injected here -->
+                    </div>
+                </div>
+
+                <!-- Interactive Rating Box (Matches sketch: Rate apps/web) -->
+                <div class="border-t border-slate-100 pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <p class="text-sm font-bold text-slate-800">Rate this promotion</p>
+                        <p class="text-xs text-slate-500">Help others discover quality community links & apps</p>
+                    </div>
+                    <div id="starRatingWidget" class="flex items-center gap-1">
+                        <!-- 1 to 5 stars injected by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 6. UPLOAD / PUBLISH MODAL ==================== -->
+    <div id="publishModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200">
+            <!-- Header -->
+            <div class="sticky top-0 z-10 bg-white px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h2 id="publishModalTitle" class="text-lg font-extrabold text-slate-900">Publish Free Promotion</h2>
+                    <p id="publishAuthNotice" class="text-xs text-slate-500 mt-0.5"></p>
+                </div>
+                <button onclick="closeModal('publishModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                    <i class="ph-bold ph-x text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Form -->
+            <form id="publishForm" onsubmit="handlePublishSubmit(event)" class="p-5 space-y-4">
+                <input type="hidden" id="editItemId" value="">
+
+                <!-- Category Type Selector -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Category Type *</label>
+                        <select id="pubCategory" onchange="updatePublishPlaceholders()" required
+                            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:border-brand-500 outline-none">
+                            <option value="Web">Web (Website Link)</option>
+                            <option value="App">App (Mobile / Web App)</option>
+                            <option value="APK">APK (Android Package)</option>
+                            <option value="Game">Game (Link or APK)</option>
+                            <option value="Models">Models (AI / 3D Model)</option>
+                            <option value="Growth">Growth (Tools & Marketing)</option>
+                            <option value="People">Add You in Google (Bio Card)</option>
+                            <option value="Videos">Videos (Showcase Video)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Title / Name *</label>
+                        <input type="text" id="pubTitle" required placeholder="e.g., SuperTask AI App"
+                            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-500 outline-none">
+                    </div>
+                </div>
+
+                <!-- Thumbnail & Logo Inputs with Quick Presets -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-xs font-bold text-slate-700 uppercase">Thumbnail Image URL</label>
+                            <button type="button" onclick="applyRandomPreset('thumb')" class="text-[11px] font-semibold text-brand-600 hover:underline">Random Cover</button>
+                        </div>
+                        <input type="url" id="pubThumbnail" placeholder="https://..."
+                            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:border-brand-500 outline-none">
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-xs font-bold text-slate-700 uppercase">Logo / Avatar URL</label>
+                            <button type="button" onclick="applyRandomPreset('logo')" class="text-[11px] font-semibold text-brand-600 hover:underline">Random Logo</button>
+                        </div>
+                        <input type="url" id="pubLogo" placeholder="https://..."
+                            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:border-brand-500 outline-none">
+                    </div>
+                </div>
+
+                <!-- Short Text -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Short Text (Card Subtitle) *</label>
+                    <input type="text" id="pubShortText" required maxlength="90" placeholder="Brief 1-line summary shown on the main feed..."
+                        class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:border-brand-500 outline-none">
+                </div>
+
+                <!-- Detailed Description -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Detailed Description / Bio *</label>
+                    <textarea id="pubDescription" rows="3" required placeholder="Describe features, installation instructions, or your personal bio..."
+                        class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:border-brand-500 outline-none"></textarea>
+                </div>
+
+                <!-- Destination Link / APK URL & Tags -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label id="pubLinkLabel" class="block text-xs font-bold text-slate-700 uppercase mb-1">Destination Link / APK URL *</label>
+                        <input type="text" id="pubLink" required placeholder="https://example.com or app.apk"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:border-brand-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tags (comma separated)</label>
+                        <input type="text" id="pubTags" placeholder="free, android, ai, tool"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:border-brand-500 outline-none">
+                    </div>
+                </div>
+
+                <!-- Guest Warning Banner (Shown when not logged in) -->
+                <div id="guestUploadWarning" class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-2.5 text-xs text-amber-800">
+                    <i class="ph-fill ph-warning-circle text-lg text-amber-600 shrink-0 mt-0.5"></i>
+                    <div>
+                        <span class="font-bold">Publishing as Guest:</span> Anyone can publish without logging in, but guest submissions are marked <span class="font-semibold">Non-Editable</span>. <button type="button" onclick="closeModal('publishModal'); openAuthModal();" class="underline font-bold text-amber-900">Log in</button> to manage & edit your posts later.
+                    </div>
+                </div>
+
+                <!-- Submit Actions -->
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeModal('publishModal')"
+                        class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm hover:bg-slate-50">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition">
+                        Publish Now
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 7. LOGIN / SIGN UP MODAL ==================== -->
+    <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center">
+                        <i class="ph-fill ph-user-circle text-xl"></i>
+                    </div>
+                    <h2 class="text-lg font-extrabold text-slate-900">Creator Account</h2>
+                </div>
+                <button onclick="closeModal('authModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700">
+                    <i class="ph-bold ph-x text-xl"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleAuthSubmit(event)" class="p-6 space-y-4">
+                <p class="text-xs text-slate-500">
+                    Log in or create a free account to claim your <span class="font-bold text-slate-700">@Username</span>, edit your bio, and manage your uploaded apps & websites.
+                </p>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Username *</label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-2.5 text-slate-400 font-bold text-sm">@</span>
+                        <input type="text" id="authUsername" required placeholder="alex_dev"
+                            class="w-full pl-8 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-500 outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Password *</label>
+                    <input type="password" id="authPassword" required placeholder="••••••••"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-500 outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Display Name (Optional)</label>
+                    <input type="text" id="authDisplayName" placeholder="Alex Rivera"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-500 outline-none">
+                </div>
+
+                <div class="pt-2 flex flex-col gap-2">
+                    <button type="submit"
+                        class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow transition">
+                        Next / Login
+                    </button>
+                    <button type="button" onclick="closeModal('authModal')"
+                        class="w-full py-2 rounded-xl text-slate-500 hover:bg-slate-100 font-semibold text-xs">
+                        Continue as Guest (No Login)
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 8. EDIT PROFILE MODAL ==================== -->
+    <div id="editProfileModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h2 class="text-lg font-extrabold text-slate-900">Edit Creator Profile</h2>
+                <button onclick="closeModal('editProfileModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700">
+                    <i class="ph-bold ph-x text-xl"></i>
+                </button>
+            </div>
+            <form onsubmit="handleProfileSave(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Display Name</label>
+                    <input type="text" id="editProfName" required
+                        class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-brand-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Profile Photo URL</label>
+                    <input type="url" id="editProfAvatar"
+                        class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-brand-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Bio</label>
+                    <textarea id="editProfBio" rows="3"
+                        class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-brand-500 outline-none"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('editProfileModal')" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 text-white text-sm font-bold hover:bg-brand-700">Save Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 9. TOAST NOTIFICATION CONTAINER ==================== -->
+    <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+    <script>
+        // -------------------- CATEGORIES CONFIGURATION --------------------
+        const CATEGORIES = [
+            { id: 'All', label: 'All', icon: 'ph-squares-four', color: 'text-slate-600' },
+            { id: 'Models', label: 'Models', icon: 'ph-cube', color: 'text-purple-600' },
+            { id: 'App', label: 'App', icon: 'ph-app-window', color: 'text-blue-600' },
+            { id: 'Web', label: 'Web', icon: 'ph-globe', color: 'text-emerald-600' },
+            { id: 'Game', label: 'Game', icon: 'ph-game-controller', color: 'text-rose-600' },
+            { id: 'APK', label: 'APK', icon: 'ph-android-logo', color: 'text-green-600' },
+            { id: 'Growth', label: 'Growth', icon: 'ph-trend-up', color: 'text-amber-600' },
+            { id: 'People', label: 'Add You in Google', icon: 'ph-identification-card', color: 'text-indigo-600' },
+            { id: 'Videos', label: 'Videos', icon: 'ph-video-camera', color: 'text-red-600' }
+        ];
+
+        // -------------------- PRE-POPULATED REALISTIC DATA --------------------
+        const INITIAL_ITEMS = [
+            {
+                id: 'item-1',
+                category: 'Models',
+                title: 'NexusVision-7B Open LLM',
+                shortText: 'Fast lightweight 7B multimodal model optimized for mobile & local edge devices.',
+                description: 'NexusVision-7B is a community-trained open weights model capable of understanding UI wireframes, code generation, and multilingual chat with ultra-low RAM footprint. Free for commercial and personal projects.',
+                thumbnail: 'https://placehold.co/800x450/312e81/e0e7ff?text=NexusVision-7B+AI+Model',
+                logo: 'https://placehold.co/120x120/4f46e5/ffffff?text=NV',
+                uploader: '@ai_forge',
+                isGuest: false,
+                rating: 4.9,
+                votes: 48,
+                tags: ['ai', 'llm', 'open-source', 'models'],
+                link: 'https://huggingface.co',
+                date: '2 hours ago'
+            },
+            {
+                id: 'item-2',
+                category: 'APK',
+                title: 'DroidBoost Cleaner & Battery Pro v4.2',
+                shortText: 'Lightweight Android utility APK to hibernate background apps and extend battery.',
+                description: 'Direct APK download for Android 10+. Zero ads, offline-first architecture, and one-tap cache cleanup. Built by indie Android developers for smooth performance on budget devices.',
+                thumbnail: 'https://placehold.co/800x450/065f46/d1fae5?text=DroidBoost+Pro+APK+v4.2',
+                logo: 'https://placehold.co/120x120/10b981/ffffff?text=DB',
+                uploader: '@arjun_apk',
+                isGuest: false,
+                rating: 4.7,
+                votes: 92,
+                tags: ['android', 'apk', 'utility', 'battery'],
+                link: 'https://example.com/downloads/droidboost-v4.2.apk',
+                date: '5 hours ago'
+            },
+            {
+                id: 'item-3',
+                category: 'Web',
+                title: 'PixelCraft UI — Free SVG & Icon Generator',
+                shortText: 'Browser-based vector illustration and gradient mesh builder with 1-click export.',
+                description: 'Create custom SVG backgrounds, glassmorphic cards, and app icons directly in your browser without signup. Export clean SVG or PNG files in seconds.',
+                thumbnail: 'https://placehold.co/800x450/0f172a/38bdf8?text=PixelCraft+UI+Web+Studio',
+                logo: 'https://placehold.co/120x120/0284c7/ffffff?text=PC',
+                uploader: 'Guest',
+                isGuest: true,
+                rating: 4.6,
+                votes: 31,
+                tags: ['web', 'design', 'svg', 'free-tool'],
+                link: 'https://example.com/pixelcraft',
+                date: '1 day ago'
+            },
+            {
+                id: 'item-4',
+                category: 'Game',
+                title: 'Cyber Drift: Neon Racer (Web & APK)',
+                shortText: 'High-speed synthwave arcade racer playable in browser or via Android APK.',
+                description: 'Race through 12 neon-lit tracks, unlock 8 customizable hover-cars, and compete on the global time-trial leaderboard. Supports touch controls and gamepads.',
+                thumbnail: 'https://placehold.co/800x450/881337/ffe4e6?text=Cyber+Drift+Neon+Racer',
+                logo: 'https://placehold.co/120x120/e11d48/ffffff?text=CD',
+                uploader: '@neon_games',
+                isGuest: false,
+                rating: 4.8,
+                votes: 115,
+                tags: ['game', 'racing', 'arcade', 'apk'],
+                link: 'https://example.com/cyber-drift',
+                date: '1 day ago'
+            },
+            {
+                id: 'item-5',
+                category: 'People',
+                title: 'Rohan Sharma — Full-Stack & Android Dev',
+                shortText: 'Building open-source web tools & Android APKs. Available for freelance collabs!',
+                description: 'Hi! I am Rohan from India. I specialize in building fast web apps, custom Android APKs, and AI integrations. Check out my projects on WebFreeTube or connect with me for collaborations.',
+                thumbnail: 'https://placehold.co/800x450/1e1b4b/c7d2fe?text=Rohan+Sharma+%7C+Creator+Card',
+                logo: 'https://placehold.co/120x120/6366f1/ffffff?text=RS',
+                uploader: '@rohan_dev',
+                isGuest: false,
+                rating: 5.0,
+                votes: 27,
+                tags: ['developer', 'android', 'freelance', 'people'],
+                link: 'https://example.com/rohan-portfolio',
+                date: '2 days ago'
+            },
+            {
+                id: 'item-6',
+                category: 'App',
+                title: 'NoteFlow Offline Markdown Workspace',
+                shortText: 'Cross-platform distraction-free note-taking app with instant local sync.',
+                description: 'Organize your ideas, daily tasks, and code snippets in clean Markdown. Works 100% offline with optional encrypted cloud backup.',
+                thumbnail: 'https://placehold.co/800x450/1e3a8a/dbeafe?text=NoteFlow+Workspace+App',
+                logo: 'https://placehold.co/120x120/2563eb/ffffff?text=NF',
+                uploader: '@maya_builds',
+                isGuest: false,
+                rating: 4.5,
+                votes: 64,
+                tags: ['app', 'productivity', 'notes', 'markdown'],
+                link: 'https://example.com/noteflow',
+                date: '3 days ago'
+            },
+            {
+                id: 'item-7',
+                category: 'Growth',
+                title: 'ZeroBudget Launch Checklist (100+ Directories)',
+                shortText: 'Curated list of free communities & directories to get your first 1,000 users.',
+                description: 'A step-by-step growth playbook for indie makers and app developers. Includes submission templates, SEO meta tag checklists, and free promotion channels.',
+                thumbnail: 'https://placehold.co/800x450/78350f/fef3c7?text=ZeroBudget+Growth+Playbook',
+                logo: 'https://placehold.co/120x120/d97706/ffffff?text=ZG',
+                uploader: 'Guest',
+                isGuest: true,
+                rating: 4.9,
+                votes: 83,
+                tags: ['growth', 'marketing', 'startup', 'seo'],
+                link: 'https://example.com/growth-checklist',
+                date: '4 days ago'
+            },
+            {
+                id: 'item-8',
+                category: 'Videos',
+                title: 'How I Built & Promoted My First Android APK in 7 Days',
+                shortText: 'Full walkthrough video covering UI wireframing, coding, and free promotion.',
+                description: 'Watch the complete behind-the-scenes video tutorial on turning a notebook wireframe sketch into a live web & mobile product without spending money on ads.',
+                thumbnail: 'https://placehold.co/800x450/7f1d1d/fee2e2?text=Watch+Tutorial+Video+(14:20)',
+                logo: 'https://placehold.co/120x120/dc2626/ffffff?text=YT',
+                uploader: '@rohan_dev',
+                isGuest: false,
+                rating: 4.8,
+                votes: 54,
+                tags: ['video', 'tutorial', 'indiedev', 'apk'],
+                link: 'https://youtube.com',
+                date: '5 days ago'
+            }
+        ];
+
+        // Sample Creator Profiles Database
+        const CREATOR_PROFILES = {
+            '@rohan_dev': {
+                username: '@rohan_dev',
+                displayName: 'Rohan Sharma',
+                avatar: 'https://placehold.co/160x160/4f46e5/ffffff?text=RS',
+                bio: 'Full-stack web & Android developer. Building free community tools, APKs, and tutorials on WebFreeTube.',
+                playlists: [
+                    { title: 'Best Free Android APKs 2026', count: 6 },
+                    { title: 'Indie Dev Tutorials & Wireframes', count: 4 }
+                ],
+                collaborations: ['@ai_forge', '@maya_builds', '@neon_games']
+            },
+            '@ai_forge': {
+                username: '@ai_forge',
+                displayName: 'AI Forge Lab',
+                avatar: 'https://placehold.co/160x160/7c3aed/ffffff?text=AF',
+                bio: 'Open-source AI researchers sharing quantized models for mobile and edge devices.',
+                playlists: [{ title: 'Lightweight Edge LLMs', count: 3 }],
+                collaborations: ['@rohan_dev']
+            }
+        };
+
+        // -------------------- APPLICATION STATE --------------------
+        let state = {
+            items: [...INITIAL_ITEMS],
+            selectedCategory: 'All',
+            searchQuery: '',
+            sortBy: 'newest',
+            topRatedOnly: false,
+            currentUser: null, // null when Guest, or { username, displayName, avatar, bio }
+            activeDetailItemId: null,
+            viewingProfileUsername: null,
+            activeProfileTab: 'content' // 'content' | 'playlists' | 'collabs'
+        };
+
+        // -------------------- INITIALIZATION --------------------
+        window.onload = function () {
+            renderCategoryNavigation();
+            updateAuthUI();
+            renderFeed();
+        };
+
+        // -------------------- CATEGORY NAVIGATION --------------------
+        function renderCategoryNavigation() {
+            const topPills = document.getElementById('topCategoryPills');
+            const drawerList = document.getElementById('drawerCategoryList');
+
+            topPills.innerHTML = CATEGORIES.map(cat => {
+                const isActive = state.selectedCategory === cat.id && !state.viewingProfileUsername;
+                return `
+                    <button onclick="selectCategory('${cat.id}')"
+                        class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
+                            isActive
+                                ? 'bg-slate-900 text-white shadow-xs'
+                                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                        }">
+                        <i class="ph-bold ${cat.icon} ${isActive ? 'text-white' : cat.color}"></i>
+                        <span>${cat.label}</span>
+                    </button>
+                `;
+            }).join('');
+
+            drawerList.innerHTML = CATEGORIES.map(cat => {
+                const isActive = state.selectedCategory === cat.id && !state.viewingProfileUsername;
+                return `
+                    <button onclick="selectCategory('${cat.id}'); toggleDrawer(false);"
+                        class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition ${
+                            isActive
+                                ? 'bg-brand-50 text-brand-700'
+                                : 'text-slate-700 hover:bg-slate-100'
+                        }">
+                        <span class="flex items-center gap-3">
+                            <i class="ph-duotone ${cat.icon} text-xl ${cat.color}"></i>
+                            <span>${cat.label}</span>
+                        </span>
+                        <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">
+                            ${cat.id === 'All' ? state.items.length : state.items.filter(i => i.category === cat.id).length}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(catId) {
+            state.selectedCategory = catId;
+            state.viewingProfileUsername = null;
+            document.getElementById('creatorProfileSection').classList.add('hidden');
+            document.getElementById('feedSection').classList.remove('hidden');
+            document.getElementById('heroBanner').classList.remove('hidden');
+            renderCategoryNavigation();
+            renderFeed();
+        }
+
+        function resetFilters(e) {
+            if (e) e.preventDefault();
+            state.selectedCategory = 'All';
+            state.searchQuery = '';
+            state.topRatedOnly = false;
+            state.viewingProfileUsername = null;
+            document.getElementById('searchInput').value = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            document.getElementById('creatorProfileSection').classList.add('hidden');
+            document.getElementById('feedSection').classList.remove('hidden');
+            document.getElementById('heroBanner').classList.remove('hidden');
+            updateRateFilterButtonUI();
+            renderCategoryNavigation();
+            renderFeed();
+        }
+
+        // -------------------- DRAWER TOGGLE --------------------
+        function toggleDrawer(forceState) {
+            const drawer = document.getElementById('sideDrawer');
+            const backdrop = document.getElementById('drawerBackdrop');
+            const isOpen = !drawer.classList.contains('-translate-x-full');
+            const shouldOpen = forceState !== undefined ? forceState : !isOpen;
+
+            if (shouldOpen) {
+                backdrop.classList.remove('hidden');
+                requestAnimationFrame(() => {
+                    backdrop.classList.remove('opacity-0');
+                    drawer.classList.remove('-translate-x-full');
+                });
+            } else {
+                backdrop.classList.add('opacity-0');
+                drawer.classList.add('-translate-x-full');
+                setTimeout(() => backdrop.classList.add('hidden'), 200);
+            }
+        }
+
+        // -------------------- SEARCH & FILTERS --------------------
+        function handleSearch(val) {
+            state.searchQuery = val.trim().toLowerCase();
+            const clearBtn = document.getElementById('clearSearchBtn');
+            if (state.searchQuery) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+            if (state.viewingProfileUsername) {
+                selectCategory(state.selectedCategory);
+            } else {
+                renderFeed();
+            }
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            handleSearch('');
+        }
+
+        function handleSort(val) {
+            state.sortBy = val;
+            renderFeed();
+        }
+
+        function toggleTopRatedFilter() {
+            state.topRatedOnly = !state.topRatedOnly;
+            updateRateFilterButtonUI();
+            if (state.viewingProfileUsername) {
+                selectCategory('All');
+            } else {
+                renderFeed();
+            }
+            if (state.topRatedOnly) {
+                showToast('Showing Top Rated Apps & Websites (4.7★+)');
+            }
+        }
+
+        function updateRateFilterButtonUI() {
+            const btn = document.getElementById('rateFilterBtn');
+            if (state.topRatedOnly) {
+                btn.classList.add('bg-amber-100', 'border-amber-300', 'text-amber-900');
+                btn.classList.remove('bg-white', 'border-slate-200', 'text-slate-700');
+            } else {
+                btn.classList.remove('bg-amber-100', 'border-amber-300', 'text-amber-900');
+                btn.classList.add('bg-white', 'border-slate-200', 'text-slate-700');
+            }
+        }
+
+        // -------------------- RENDER MAIN FEED --------------------
+        function renderFeed() {
+            const grid = document.getElementById('feedGrid');
+            const emptyState = document.getElementById('emptyState');
+            const heading = document.getElementById('feedHeading');
+            const countBadge = document.getElementById('feedCountBadge');
+
+            // Filter items
+            let filtered = state.items.filter(item => {
+                const matchesCat = state.selectedCategory === 'All' || item.category === state.selectedCategory;
+                const matchesRating = !state.topRatedOnly || item.rating >= 4.7;
+                const q = state.searchQuery;
+                const matchesQuery = !q ||
+                    item.title.toLowerCase().includes(q) ||
+                    item.shortText.toLowerCase().includes(q) ||
+                    item.category.toLowerCase().includes(q) ||
+                    item.uploader.toLowerCase().includes(q) ||
+                    item.tags.some(t => t.toLowerCase().includes(q));
+                return matchesCat && matchesRating && matchesQuery;
+            });
+
+            // Sort items
+            if (state.sortBy === 'rating') {
+                filtered.sort((a, b) => b.rating - a.rating);
+            } else if (state.sortBy === 'popular') {
+                filtered.sort((a, b) => b.votes - a.votes);
+            }
+
+            // Update Heading
+            const catObj = CATEGORIES.find(c => c.id === state.selectedCategory);
+            heading.textContent = state.selectedCategory === 'All' ? 'All Community Promotions' : `${catObj.label} Showcase`;
+            countBadge.textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(item => createCardHTML(item)).join('');
+        }
+
+        function createCardHTML(item) {
+            const ctaMeta = getCategoryCtaMeta(item.category);
+            return `
+                <article onclick="openDetailModal('${item.id}')"
+                    class="group bg-white rounded-2xl border border-slate-200/90 hover:border-brand-300 shadow-xs hover:shadow-lg transition-all duration-200 overflow-hidden flex flex-col cursor-pointer">
+                    
+                    <!-- Thumbnail Preview -->
+                    <div class="relative aspect-video bg-slate-100 overflow-hidden">
+                        <img src="${item.thumbnail}" alt="${escapeHtml(item.title)}"
+                            onerror="this.src='https://placehold.co/800x450/e2e8f0/475569?text=WebFreeTube+Preview'"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        
+                        <!-- Category Badge -->
+                        <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-slate-900/80 backdrop-blur-xs text-white text-[11px] font-bold tracking-wide">
+                            ${item.category}
+                        </span>
+
+                        <!-- Rating Pill -->
+                        <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-lg bg-white/95 text-slate-900 text-xs font-extrabold shadow-xs flex items-center gap-1">
+                            <i class="ph-fill ph-star text-amber-400"></i> ${item.rating.toFixed(1)}
+                        </span>
+
+                        ${item.category === 'Videos' ? `
+                            <div class="absolute inset-0 bg-black/20 flex items-center justify-center">
+                                <div class="w-11 h-11 rounded-full bg-white/90 text-red-600 flex items-center justify-center shadow">
+                                    <i class="ph-fill ph-play text-2xl ml-0.5"></i>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <img src="${item.logo}" alt="Logo"
+                                onerror="this.src='https://placehold.co/100x100/6366f1/ffffff?text=WFT'"
+                                class="w-10 h-10 rounded-xl object-cover border border-slate-200 shrink-0 bg-slate-50">
+                            <div class="min-w-0 flex-1">
+                                <h3 class="font-bold text-slate-900 text-sm sm:text-base leading-snug line-clamp-1 group-hover:text-brand-600 transition">
+                                    ${escapeHtml(item.title)}
+                                </h3>
+                                <p class="text-xs text-slate-500 line-clamp-2 mt-1 leading-relaxed">
+                                    ${escapeHtml(item.shortText)}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Card Footer: Uploader + Action Pill -->
+                        <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
+                            <div class="flex items-center gap-1.5 truncate">
+                                <i class="ph-fill ${item.isGuest ? 'ph-user text-slate-400' : 'ph-seal-check text-brand-600'}"></i>
+                                <span class="font-semibold ${item.isGuest ? 'text-slate-500' : 'text-slate-700'} truncate">
+                                    ${escapeHtml(item.uploader)}
+                                </span>
+                            </div>
+                            <span class="inline-flex items-center gap-1 font-bold text-brand-600 group-hover:translate-x-0.5 transition-transform">
+                                ${ctaMeta.label} <i class="ph-bold ph-caret-right"></i>
+                            </span>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        function getCategoryCtaMeta(category) {
+            switch (category) {
+                case 'APK':
+                    return { label: 'Download', icon: 'ph-download-simple' };
+                case 'App':
+                    return { label: 'Install', icon: 'ph-device-mobile' };
+                case 'Game':
+                case 'Models':
+                    return { label: 'Start', icon: 'ph-play' };
+                case 'Videos':
+                    return { label: 'Watch', icon: 'ph-play-circle' };
+                case 'People':
+                    return { label: 'View Bio', icon: 'ph-user-focus' };
+                default:
+                    return { label: 'Open', icon: 'ph-arrow-square-out' };
+            }
+        }
+
+        // -------------------- 5. ITEM DETAIL MODAL LOGIC --------------------
+        function openDetailModal(itemId) {
+            const item = state.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            state.activeDetailItemId = itemId;
+            const ctaMeta = getCategoryCtaMeta(item.category);
+
+            document.getElementById('detailCategoryBadge').textContent = item.category;
+            document.getElementById('detailEditableBadge').textContent = item.isGuest
+                ? 'Guest Upload (Non-editable)'
+                : 'Verified Creator';
+
+            document.getElementById('detailThumbnail').src = item.thumbnail;
+            document.getElementById('detailLogo').src = item.logo;
+            document.getElementById('detailTitle').textContent = item.title;
+            document.getElementById('detailUploader').textContent = item.uploader;
+            document.getElementById('detailDate').textContent = item.date;
+            document.getElementById('detailRatingText').textContent = item.rating.toFixed(1);
+            document.getElementById('detailVotesText').textContent = `${item.votes} ratings`;
+            document.getElementById('detailShortText').textContent = item.shortText;
+            document.getElementById('detailDescription').textContent = item.description;
+
+            // Dynamic CTA Button
+            document.getElementById('detailCtaText').textContent = ctaMeta.label;
+            document.getElementById('detailCtaIcon').className = `ph-bold ${ctaMeta.icon} text-lg`;
+
+            // Video overlay toggle
+            const vidOverlay = document.getElementById('detailVideoOverlay');
+            if (item.category === 'Videos') {
+                vidOverlay.classList.remove('hidden');
+            } else {
+                vidOverlay.classList.add('hidden');
+            }
+
+            // Uploader profile click handler
+            const uploaderBtn = document.getElementById('detailUploaderBtn');
+            uploaderBtn.onclick = () => {
+                if (!item.isGuest) {
+                    closeModal('detailModal');
+                    openCreatorProfile(item.uploader);
+                } else {
+                    showToast('Guest uploaders do not have a creator profile page.');
+                }
+            };
+
+            // Edit button visibility (Only if logged in user owns this item and it's not a guest post)
+            const editBtn = document.getElementById('detailEditBtn');
+            if (state.currentUser && !item.isGuest && item.uploader === state.currentUser.username) {
+                editBtn.classList.remove('hidden');
+                editBtn.onclick = () => {
+                    closeModal('detailModal');
+                    openPublishModal(item.category, item);
+                };
+            } else {
+                editBtn.classList.add('hidden');
+            }
+
+            // Render Tags
+            document.getElementById('detailTags').innerHTML = item.tags.map(tag => `
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold">#${escapeHtml(tag)}</span>
+            `).join('');
+
+            // Render Star Rating Widget
+            renderStarWidget(item);
+
+            openModal('detailModal');
+        }
+
+        function renderStarWidget(item) {
+            const container = document.getElementById('starRatingWidget');
+            container.innerHTML = [1, 2, 3, 4, 5].map(star => `
+                <button type="button" onclick="rateItem('${item.id}', ${star})"
+                    class="p-1.5 rounded-lg hover:bg-amber-50 text-amber-400 hover:scale-110 transition" title="Rate ${star} stars">
+                    <i class="ph-fill ph-star text-xl"></i>
+                </button>
+            `).join('');
+        }
+
+        function rateItem(itemId, stars) {
+            const item = state.items.find(i => i.id === itemId);
+            if (!item) return;
+            const totalScore = item.rating * item.votes + stars;
+            item.votes += 1;
+            item.rating = Math.round((totalScore / item.votes) * 10) / 10;
+
+            document.getElementById('detailRatingText').textContent = item.rating.toFixed(1);
+            document.getElementById('detailVotesText').textContent = `${item.votes} ratings`;
+            renderFeed();
+            showToast(`Thanks! You rated "${item.title}" ${stars}★`);
+        }
+
+        function triggerPrimaryAction() {
+            const item = state.items.find(i => i.id === state.activeDetailItemId);
+            if (!item) return;
+
+            const ctaMeta = getCategoryCtaMeta(item.category);
+            if (item.category === 'APK' || item.link.endsWith('.apk')) {
+                showToast(`Starting APK package download: ${item.title}...`);
+            } else if (item.category === 'App') {
+                showToast(`Launching installer for ${item.title}...`);
+            } else {
+                showToast(`${ctaMeta.label}ing: ${item.link}`);
+            }
+        }
+
+        // -------------------- 6. PUBLISH / UPLOAD MODAL LOGIC --------------------
+        function openPublishModal(preselectedCategory = null, editItem = null) {
+            const form = document.getElementById('publishForm');
+            form.reset();
+
+            const titleEl = document.getElementById('publishModalTitle');
+            const authNoticeEl = document.getElementById('publishAuthNotice');
+            const guestWarnEl = document.getElementById('guestUploadWarning');
+            const editIdInput = document.getElementById('editItemId');
+
+            if (editItem) {
+                titleEl.textContent = 'Edit Your Promotion';
+                editIdInput.value = editItem.id;
+                document.getElementById('pubCategory').value = editItem.category;
+                document.getElementById('pubTitle').value = editItem.title;
+                document.getElementById('pubThumbnail').value = editItem.thumbnail;
+                document.getElementById('pubLogo').value = editItem.logo;
+                document.getElementById('pubShortText').value = editItem.shortText;
+                document.getElementById('pubDescription').value = editItem.description;
+                document.getElementById('pubLink').value = editItem.link;
+                document.getElementById('pubTags').value = editItem.tags.join(', ');
+            } else {
+                titleEl.textContent = preselectedCategory === 'People'
+                    ? 'Add You in Website (Personal Bio Card)'
+                    : 'Publish Free Promotion';
+                editIdInput.value = '';
+                if (preselectedCategory) {
+                    document.getElementById('pubCategory').value = preselectedCategory;
+                }
+            }
+
+            if (state.currentUser) {
+                authNoticeEl.innerHTML = `Publishing as <span class="font-bold text-brand-600">${state.currentUser.username}</span> (Editable anytime)`;
+                guestWarnEl.classList.add('hidden');
+            } else {
+                authNoticeEl.textContent = 'No login required — Instant community publishing';
+                guestWarnEl.classList.remove('hidden');
+            }
+
+            updatePublishPlaceholders();
+            openModal('publishModal');
+        }
+
+        function updatePublishPlaceholders() {
+            const cat = document.getElementById('pubCategory').value;
+            const titleInput = document.getElementById('pubTitle');
+            const linkLabel = document.getElementById('pubLinkLabel');
+            const linkInput = document.getElementById('pubLink');
+
+            if (cat === 'People') {
+                titleInput.placeholder = 'Your Full Name & Role (e.g., Priya Patel — UI Designer)';
+                linkLabel.textContent = 'Portfolio / Social Link *';
+                linkInput.placeholder = 'https://yourportfolio.com';
+            } else if (cat === 'APK') {
+                titleInput.placeholder = 'App Name & Version (e.g., FastShare v2.1)';
+                linkLabel.textContent = 'Direct APK Download URL *';
+                linkInput.placeholder = 'https://example.com/app-release.apk';
+            } else {
+                titleInput.placeholder = 'e.g., SuperTask AI App';
+                linkLabel.textContent = 'Destination Website / Link *';
+                linkInput.placeholder = 'https://example.com';
+            }
+        }
+
+        function applyRandomPreset(type) {
+            const colors = ['4f46e5', '0284c7', '059669', 'd97706', 'dc2626', '7c3aed'];
+            const c = colors[Math.floor(Math.random() * colors.length)];
+            const title = document.getElementById('pubTitle').value.trim() || 'WebFreeTube';
+            if (type === 'thumb') {
+                document.getElementById('pubThumbnail').value = `https://placehold.co/800x450/${c}/ffffff?text=${encodeURIComponent(title)}`;
+            } else {
+                const initials = title.substring(0, 2).toUpperCase();
+                document.getElementById('pubLogo').value = `https://placehold.co/120x120/${c}/ffffff?text=${encodeURIComponent(initials)}`;
+            }
+        }
+
+        function handlePublishSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editItemId').value;
+            const category = document.getElementById('pubCategory').value;
+            const title = document.getElementById('pubTitle').value.trim();
+            const shortText = document.getElementById('pubShortText').value.trim();
+            const description = document.getElementById('pubDescription').value.trim();
+            const link = document.getElementById('pubLink').value.trim();
+            const rawTags = document.getElementById('pubTags').value;
+            const tags = rawTags
+                ? rawTags.split(',').map(t => t.trim().replace(/^#/, '')).filter(Boolean)
+                : [category.toLowerCase(), 'free'];
+
+            const thumbnail = document.getElementById('pubThumbnail').value.trim() ||
+                `https://placehold.co/800x450/312e81/e0e7ff?text=${encodeURIComponent(title)}`;
+            const logo = document.getElementById('pubLogo').value.trim() ||
+                `https://placehold.co/120x120/4f46e5/ffffff?text=${encodeURIComponent(title.substring(0, 2).toUpperCase())}`;
+
+            if (editId) {
+                const idx = state.items.findIndex(i => i.id === editId);
+                if (idx !== -1) {
+                    state.items[idx] = {
+                        ...state.items[idx],
+                        category, title, shortText, description, link, tags, thumbnail, logo
+                    };
+                    showToast('Promotion updated successfully!');
+                }
+            } else {
+                const isGuest = !state.currentUser;
+                const newItem = {
+                    id: 'item-' + Date.now(),
+                    category,
+                    title,
+                    shortText,
+                    description,
+                    thumbnail,
+                    logo,
+                    uploader: isGuest ? 'Guest' : state.currentUser.username,
+                    isGuest,
+                    rating: 5.0,
+                    votes: 1,
+                    tags,
+                    link,
+                    date: 'Just now'
+                };
+                state.items.unshift(newItem);
+                showToast(isGuest ? 'Published as Guest!' : `Published under ${state.currentUser.username}!`);
+            }
+
+            closeModal('publishModal');
+            renderCategoryNavigation();
+            if (state.viewingProfileUsername) {
+                renderCreatorProfile();
+            } else {
+                renderFeed();
+            }
+        }
+
+        // -------------------- 7. AUTHENTICATION & CREATOR PROFILE --------------------
+        function openAuthModal() {
+            openModal('authModal');
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            let rawUser = document.getElementById('authUsername').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+            if (!rawUser) rawUser = 'creator';
+            const username = '@' + rawUser;
+            const displayName = document.getElementById('authDisplayName').value.trim() || rawUser;
+
+            if (!CREATOR_PROFILES[username]) {
+                CREATOR_PROFILES[username] = {
+                    username,
+                    displayName,
+                    avatar: `https://placehold.co/160x160/4f46e5/ffffff?text=${encodeURIComponent(displayName.substring(0, 2).toUpperCase())}`,
+                    bio: `Creator on WebFreeTube sharing apps, websites, and digital projects.`,
+                    playlists: [{ title: 'My Featured Uploads', count: 1 }],
+                    collaborations: ['@rohan_dev']
+                };
+            }
+
+            state.currentUser = CREATOR_PROFILES[username];
+            updateAuthUI();
+            closeModal('authModal');
+            showToast(`Welcome, ${state.currentUser.displayName} (${username})!`);
+            openCreatorProfile(username);
+        }
+
+        function logoutUser() {
+            state.currentUser = null;
+            updateAuthUI();
+            selectCategory('All');
+            showToast('Logged out. Browsing as Guest.');
+        }
+
+        function handleHeaderProfileClick() {
+            if (state.currentUser) {
+                openCreatorProfile(state.currentUser.username);
+            } else {
+                openAuthModal();
+            }
+        }
+
+        function updateAuthUI() {
+            const headerAvatar = document.getElementById('headerAvatar');
+            const headerUsername = document.getElementById('headerUsername');
+            const drawerAuthCard = document.getElementById('drawerAuthCard');
+
+            if (state.currentUser) {
+                headerAvatar.innerHTML = `<img src="${state.currentUser.avatar}" class="w-full h-full object-cover">`;
+                headerUsername.textContent = state.currentUser.username;
+                drawerAuthCard.innerHTML = `
+                    <button onclick="toggleDrawer(false); openCreatorProfile('${state.currentUser.username}')" class="flex items-center gap-2.5 text-left">
+                        <img src="${state.currentUser.avatar}" class="w-9 h-9 rounded-full object-cover border border-slate-300">
+                        <div>
+                            <p class="text-xs font-bold text-slate-900">${escapeHtml(state.currentUser.displayName)}</p>
+                            <p class="text-[11px] text-brand-600 font-semibold">${state.currentUser.username}</p>
+                        </div>
+                    </button>
+                    <button onclick="toggleDrawer(false); logoutUser()" class="text-xs font-semibold text-rose-600 hover:underline">Logout</button>
+                `;
+            } else {
+                headerAvatar.innerHTML = `<i class="ph-bold ph-user text-base"></i>`;
+                headerUsername.textContent = 'Login';
+                drawerAuthCard.innerHTML = `
+                    <div>
+                        <p class="text-xs font-bold text-slate-800">Guest Mode</p>
+                        <p class="text-[11px] text-slate-500">Login to manage uploads</p>
+                    </div>
+                    <button onclick="toggleDrawer(false); openAuthModal()"
+                        class="px-3.5 py-1.5 rounded-xl bg-brand-600 text-white text-xs font-bold hover:bg-brand-700">
+                        Login
+                    </button>
+                `;
+            }
+        }
+
+        function openCreatorProfile(username) {
+            const profile = CREATOR_PROFILES[username] || {
+                username,
+                displayName: username.replace('@', ''),
+                avatar: `https://placehold.co/160x160/4f46e5/ffffff?text=${encodeURIComponent(username.substring(1, 3).toUpperCase())}`,
+                bio: 'Community creator on WebFreeTube.',
+                playlists: [],
+                collaborations: []
+            };
+            CREATOR_PROFILES[username] = profile;
+
+            state.viewingProfileUsername = username;
+            state.activeProfileTab = 'content';
+
+            document.getElementById('heroBanner').classList.add('hidden');
+            document.getElementById('feedSection').classList.add('hidden');
+            const section = document.getElementById('creatorProfileSection');
+            section.classList.remove('hidden');
+
+            renderCategoryNavigation();
+            renderCreatorProfile();
+        }
+
+        function switchProfileTab(tab) {
+            state.activeProfileTab = tab;
+            renderCreatorProfile();
+        }
+
+        function renderCreatorProfile() {
+            const username = state.viewingProfileUsername;
+            const profile = CREATOR_PROFILES[username];
+            const isOwner = state.currentUser && state.currentUser.username === username;
+            const userItems = state.items.filter(i => i.uploader === username);
+
+            const section = document.getElementById('creatorProfileSection');
+            section.innerHTML = `
+                <div class="mb-4">
+                    <button onclick="selectCategory('All')" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-brand-600">
+                        <i class="ph-bold ph-arrow-left"></i> Back to Main Feed
+                    </button>
+                </div>
+
+                <!-- Profile Card (Matches Wireframe: Profile Photo, Name, @Name, Bio, Edit Profile, + Add More) -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs mb-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start sm:items-center gap-4">
+                            <img src="${profile.avatar}" alt="${escapeHtml(profile.displayName)}"
+                                class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-brand-100 shadow-xs shrink-0">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">${escapeHtml(profile.displayName)}</h1>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700 text-xs font-bold">${escapeHtml(profile.username)}</span>
+                                </div>
+                                <p class="text-sm text-slate-600 mt-1.5 max-w-xl">${escapeHtml(profile.bio)}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            ${isOwner ? `
+                                <button onclick="openEditProfileModal()"
+                                    class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm flex items-center gap-1.5">
+                                    <i class="ph-bold ph-pencil-simple"></i> Edit Profile
+                                </button>
+                                <button onclick="openPublishModal()"
+                                    class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs sm:text-sm shadow-xs flex items-center gap-1.5">
+                                    <i class="ph-bold ph-plus"></i> Add More Web/App
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+
+                    <!-- Profile Tabs (Matches Wireframe: User Content, Playlist, Collaborate) -->
+                    <div class="flex items-center gap-6 border-t border-slate-100 mt-6 pt-3">
+                        <button onclick="switchProfileTab('content')"
+                            class="pb-2 text-sm font-bold border-b-2 transition ${state.activeProfileTab === 'content' ? 'border-brand-600 text-brand-600' : 'border-transparent text-slate-500 hover:text-slate-800'}">
+                            User Content (${userItems.length})
+                        </button>
+                        <button onclick="switchProfileTab('playlists')"
+                            class="pb-2 text-sm font-bold border-b-2 transition ${state.activeProfileTab === 'playlists' ? 'border-brand-600 text-brand-600' : 'border-transparent text-slate-500 hover:text-slate-800'}">
+                            Playlists (${profile.playlists.length})
+                        </button>
+                        <button onclick="switchProfileTab('collabs')"
+                            class="pb-2 text-sm font-bold border-b-2 transition ${state.activeProfileTab === 'collabs' ? 'border-brand-600 text-brand-600' : 'border-transparent text-slate-500 hover:text-slate-800'}">
+                            Collaborate (${profile.collaborations.length})
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tab Content -->
+                <div>
+                    ${renderProfileTabBody(profile, userItems, isOwner)}
+                </div>
+            `;
+        }
+
+        function renderProfileTabBody(profile, userItems, isOwner) {
+            if (state.activeProfileTab === 'content') {
+                if (userItems.length === 0) {
+                    return `
+                        <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+                            <p class="text-sm text-slate-500">No apps, websites, or models uploaded yet.</p>
+                            ${isOwner ? `<button onclick="openPublishModal()" class="mt-3 px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-bold">+ Upload Your First Item</button>` : ''}
+                        </div>
+                    `;
+                }
+                return `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">${userItems.map(createCardHTML).join('')}</div>`;
+            }
+
+            if (state.activeProfileTab === 'playlists') {
+                return `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        ${profile.playlists.map(pl => `
+                            <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+                                        <i class="ph-duotone ph-playlist text-2xl"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-slate-900 text-sm">${escapeHtml(pl.title)}</h4>
+                                        <p class="text-xs text-slate-500">${pl.count} curated items</p>
+                                    </div>
+                                </div>
+                                <button onclick="showToast('Opening playlist: ${escapeHtml(pl.title)}')" class="text-xs font-bold text-brand-600 hover:underline">Open</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5">
+                    <h3 class="text-sm font-bold text-slate-800 mb-3">Creator Collaborations & Network</h3>
+                    <div class="flex flex-wrap gap-2">
+                        ${profile.collaborations.map(collab => `
+                            <button onclick="openCreatorProfile('${collab}')"
+                                class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-brand-50 text-slate-800 hover:text-brand-700 text-xs font-bold flex items-center gap-1.5 transition">
+                                <i class="ph-fill ph-users-three text-brand-600"></i> ${escapeHtml(collab)}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function openEditProfileModal() {
+            if (!state.currentUser) return;
+            document.getElementById('editProfName').value = state.currentUser.displayName;
+            document.getElementById('editProfAvatar').value = state.currentUser.avatar;
+            document.getElementById('editProfBio').value = state.currentUser.bio;
+            openModal('editProfileModal');
+        }
+
+        function handleProfileSave(e) {
+            e.preventDefault();
+            if (!state.currentUser) return;
+            state.currentUser.displayName = document.getElementById('editProfName').value.trim();
+            state.currentUser.avatar = document.getElementById('editProfAvatar').value.trim() || state.currentUser.avatar;
+            state.currentUser.bio = document.getElementById('editProfBio').value.trim();
+            CREATOR_PROFILES[state.currentUser.username] = state.currentUser;
+
+            updateAuthUI();
+            renderCreatorProfile();
+            closeModal('editProfileModal');
+            showToast('Profile updated!');
+        }
+
+        // -------------------- MODAL & TOAST UTILITIES --------------------
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 border border-slate-700 transition-all duration-300';
+            toast.innerHTML = `<i class="ph-fill ph-check-circle text-emerald-400 text-lg"></i> <span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
